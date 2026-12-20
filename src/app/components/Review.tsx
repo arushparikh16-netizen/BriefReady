@@ -27,7 +27,6 @@ function Card({ item }: { item: Item }) {
         {item.doc === 'reply' && <span className="badge">From client reply</span>}
         {item.userEntered && <span className="badge">Entered by you</span>}
         {item.edited && !item.userEntered && <span className="badge">Edited</span>}
-        {item.source === 'ai' && <span className="badge">AI found</span>}
       </div>
       {editing ? (
         <div className="row" style={{ marginTop: 6 }} onClick={stop}>
@@ -133,7 +132,7 @@ export function Review() {
         })}
         {analysis.dropped.length > 0 && (
           <details className="small muted" style={{ marginTop: 8 }}>
-            <summary>{analysis.dropped.length} AI-suggested point{analysis.dropped.length === 1 ? ' was' : 's were'} dropped (quote not found in the request)</summary>
+            <summary>{analysis.dropped.length} point{analysis.dropped.length === 1 ? ' was' : 's were'} dropped (quote not found in the request)</summary>
             <ul>{analysis.dropped.map((d, i) => <li key={i}>{d.summary} - “{d.quote}”</li>)}</ul>
           </details>
         )}

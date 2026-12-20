@@ -21,7 +21,7 @@ export type Kind =
 export type SlotId = string;
 
 export type Doc = 'request' | 'reply';
-export type Source = 'rules' | 'ai' | 'user' | 'reply';
+export type Source = 'rules' | 'user' | 'reply';
 export type ProjectType = 'website' | 'app' | 'design' | 'content' | 'general';
 
 export type GateName = 'exact-span' | 'support' | 'label-rule';
@@ -49,7 +49,7 @@ export interface Item {
   conflict?: boolean;
   /** soft flag: "ideally", "preferably" ... confirmed, but not necessarily fixed */
   soft?: string;
-  /** what the model/rules proposed before a gate changed it */
+  /** what the rules proposed before a gate changed it */
   proposedLabel?: Label;
   /** set when the user changed this item by hand */
   edited?: boolean;
@@ -79,8 +79,8 @@ export interface Analysis {
   dropped: Dropped[];
   notices: string[];
   projectType: ProjectType;
-  mode: 'ai' | 'basic';
-  /** why we are in basic mode, when we are */
+  mode: 'rules';
+  /** optional note about how this result was produced (for example a rate-limit fallback) */
   modeReason?: string;
   slots: SlotState[];
   text: string;
@@ -132,12 +132,4 @@ export interface ChecklistEntry {
   itemId?: string;
   done: boolean;
   edited?: boolean;
-}
-
-export interface AiItem {
-  kind: Kind;
-  label: 'CONFIRMED' | 'UNCLEAR';
-  summary: string;
-  quote: string;
-  slot?: string;
 }

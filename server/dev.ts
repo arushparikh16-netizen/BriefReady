@@ -8,9 +8,9 @@ const app = express();
 app.use(express.json({ limit: '64kb' }));
 app.disable('x-powered-by');
 
-app.get('/api/health', (_req, res) => res.json(health(process.env)));
+app.get('/api/health', (_req, res) => res.json(health()));
 app.post('/api/analyse', async (req, res) => {
-  const out = await handleAnalyse(req.body, req.ip ?? 'local', process.env);
+  const out = await handleAnalyse(req.body, req.ip ?? 'local');
   res.setHeader('Cache-Control', 'no-store');
   res.status(out.status).json(out.json);
 });
@@ -22,4 +22,4 @@ if (fs.existsSync(dist)) {
 }
 
 const port = Number(process.env.PORT ?? 8787);
-app.listen(port, () => console.log(`BriefReady API on http://localhost:${port}  (AI ${health(process.env).ai ? 'on' : 'off - basic mode'})`));
+app.listen(port, () => console.log(`BriefReady API on http://localhost:${port}  (rules engine)`));

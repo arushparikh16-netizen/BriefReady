@@ -12,7 +12,7 @@ describe('evaluation on the 30-request gold set', () => {
     const failures: string[] = [];
     let advTotal = 0, advPass = 0, allPass = 0;
     for (const g of GOLD) {
-      const a = await analyseText(g.text, { mode: 'basic', now });
+      const a = await analyseText(g.text, { now });
       const conf = a.items.filter((i) => i.label === 'CONFIRMED' && !i.userEntered);
       const unc = a.items.filter((i) => i.label === 'UNCLEAR');
       const oos = a.items.filter((i) => i.label === 'OUT_OF_SCOPE');

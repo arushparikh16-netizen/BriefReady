@@ -1,20 +1,12 @@
-// Orchestrates one analysis: rules -> (optional AI items) -> three gates -> gap check.
-import type { AiItem, Analysis, Dropped, Item, Label, ProjectType, SlotState, Source } from './types';
+// Orchestrates one analysis: rules -> three gates -> gap check.
+import type { Analysis, Dropped, Item, Label, ProjectType, SlotState } from './types';
 import { detectProjectType, extractRules } from './extract';
-import { KIND_TO_SLOT, SLOT_BY_ID, slotsFor } from './slots';
+import { SLOT_BY_ID, slotsFor } from './slots';
 import { markDateConflicts, nid, verifyProposed, type Proposed } from './verify';
-import { overlap } from './text';
 
 export const MAX_CHARS = 4000;
 
 export interface AnalyseOptions {
-  /** items proposed by a language model (already schema-validated) */
-  aiItems?: AiItem[];
-  /** text the model saw (masked copy, same length as the request) */
-  searchText?: string;
-  /** optional model yes/no check; returns support per index of the item list passed in */
-  supportCheck?: (pairs: { i: number; summary: string; quote: string }[]) => Promise<Record<number, boolean>>;
-  mode?: 'ai' | 'basic';
   modeReason?: string;
   doc?: 'request' | 'reply';
   /** use the project type of the original request when analysing a reply */
@@ -50,11 +42,6 @@ export async function analyseText(rawText: string, opts: AnalyseOptions = {}): P
     dateKey: c.dateKey, trigger: c.trigger, askGroup: c.askGroup, source: c.source, reason: c.reason,
   }));
 
-  // model-proposed items: they must clear Gate 1 against the text the model saw
-  const aiProposals: Proposed[] = (opts.aiItems ?? []).map((a) => ({
-    kind: a.kind, label: a.label, summary: a.summary, quote: a.quote, slot: a.slot || KIND_TO_SLOT[a.kind], source: 'ai' as Source,
-  }));
-
   const dropped: Dropped[] = [];
   const items: Item[] = [];
 
@@ -63,30 +50,6 @@ export async function analyseText(rawText: string, opts: AnalyseOptions = {}): P
     if (r.item) items.push(r.item);
     else if (r.dropped) dropped.push(r.dropped);
   }
-
-  // AI items: Gate 1 first, so the yes/no check only sees items whose quote exists
-  const aiVerified: { p: Proposed; item: Item }[] = [];
-  for (const p of aiProposals) {
-    const r = verifyProposed(text, p, { doc, searchText: opts.searchText });
-    if (r.item) {
-      // skip items that restate something the rules already found
-      const dup = items.some((i) => overlap(i, r.item!) > 0 || (i.kind === r.item!.kind && i.quote.toLowerCase() === r.item!.quote.toLowerCase()));
-      if (dup) continue;
-      aiVerified.push({ p, item: r.item });
-    } else if (r.dropped) dropped.push(r.dropped);
-  }
-  let support: Record<number, boolean> = {};
-  if (opts.supportCheck && aiVerified.length) {
-    try {
-      support = await opts.supportCheck(aiVerified.map((a, i) => ({ i, summary: a.p.summary, quote: a.item.quote })));
-    } catch {
-      warnings.push('The AI support check failed; rules-only support checks were applied to AI items.');
-    }
-  }
-  aiVerified.forEach((a, i) => {
-    const r = verifyProposed(text, a.p, { doc, searchText: opts.searchText, aiSupport: support[i] });
-    if (r.item) items.push(r.item);
-  });
 
   items.sort((a, b) => a.start - b.start);
   markDateConflicts(items, text);
@@ -97,7 +60,7 @@ export async function analyseText(rawText: string, opts: AnalyseOptions = {}): P
 
 /** Add MISSING items from the fixed checklist and compute slot states. */
 export function finalise(
-  items: Item[], type: ProjectType, text: string, opts: Pick<AnalyseOptions, 'mode' | 'modeReason' | 'doc'>,
+  items: Item[], type: ProjectType, text: string, opts: Pick<AnalyseOptions, 'modeReason' | 'doc'>,
   dropped: Dropped[], notices: string[], warnings: string[],
 ): Analysis {
   const real = items.filter((i) => i.label !== 'MISSING');
@@ -119,7 +82,7 @@ export function finalise(
   }
   return {
     items: [...real, ...missing],
-    dropped, notices, warnings, projectType: type, mode: opts.mode ?? 'basic', modeReason: opts.modeReason, slots, text,
+    dropped, notices, warnings, projectType: type, mode: 'rules', modeReason: opts.modeReason, slots, text,
   };
 }
 
@@ -127,7 +90,7 @@ export function finalise(
 export function refreshGaps(a: Analysis, items: Item[]): Analysis {
   const real = items.filter((i) => i.label !== 'MISSING' || i.userEntered);
   const withoutOldMissing = real.filter((i) => !(i.label === 'MISSING'));
-  const fin = finalise(withoutOldMissing, a.projectType, a.text, { mode: a.mode, modeReason: a.modeReason }, a.dropped, a.notices, a.warnings);
+  const fin = finalise(withoutOldMissing, a.projectType, a.text, { modeReason: a.modeReason }, a.dropped, a.notices, a.warnings);
   if (a.reply !== undefined) fin.reply = a.reply;
   return fin;
 }

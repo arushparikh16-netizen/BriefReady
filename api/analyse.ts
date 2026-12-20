@@ -7,7 +7,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ error: 'Use POST' });
   }
   const ip = String(req.headers['x-forwarded-for'] ?? req.socket?.remoteAddress ?? 'unknown').split(',')[0].trim();
-  const out = await handleAnalyse(req.body, ip, process.env);
+  const out = await handleAnalyse(req.body, ip);
   res.setHeader('Cache-Control', 'no-store');
   return res.status(out.status).json(out.json);
 }

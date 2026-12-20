@@ -1,4 +1,4 @@
-// Rule engine: deterministic extraction of candidate points. Also the "basic mode" fallback.
+// Rule engine: deterministic extraction of candidate points. This is the whole analysis engine.
 // It only proposes candidates (with the exact span they came from); the verifier decides labels.
 import * as chrono from 'chrono-node';
 import type { Kind, ProjectType, SlotId, Source } from './types';

@@ -78,7 +78,7 @@ export function sectionText(s: BriefSection): string {
   return s.lines.map((l) => l.text).join('\n');
 }
 
-export function briefToText(sections: BriefSection[], texts: Record<string, string>, title = 'Project brief (AI-assisted draft - please review)'): string {
+export function briefToText(sections: BriefSection[], texts: Record<string, string>, title = 'Project brief (draft - please review)'): string {
   const parts = [title, ''];
   for (const s of sections) {
     parts.push(s.title.toUpperCase());

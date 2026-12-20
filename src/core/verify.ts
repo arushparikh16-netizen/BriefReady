@@ -164,10 +164,6 @@ function isSpecific(quote: string): boolean {
 
 export interface VerifyOptions {
   doc: Doc;
-  /** result of the optional model yes/no support check for this item */
-  aiSupport?: boolean;
-  /** text actually searched for AI quotes (masked copy); offsets are identical to `text` */
-  searchText?: string;
 }
 
 export interface VerifyOutcome {
@@ -181,7 +177,7 @@ export function verifyProposed(text: string, p: Proposed, o: VerifyOptions): Ver
   // ----- Gate 1: exact span -----
   let start = p.start;
   let end = p.end;
-  const haystack = o.searchText ?? text;
+  const haystack = text;
   if (start === undefined || end === undefined || haystack.slice(start, end) !== p.quote) {
     const span = findSpan(haystack, p.quote);
     if (!span) {
@@ -202,13 +198,8 @@ export function verifyProposed(text: string, p: Proposed, o: VerifyOptions): Ver
     label = sup.label;
     reason = sup.reason;
   }
-  let g2note = sup.note;
-  if (label === 'CONFIRMED' && o.aiSupport === false) {
-    label = 'UNCLEAR';
-    reason = 'Support check: the quote does not clearly back this point.';
-    g2note = 'Model yes/no check answered “not supported”';
-  }
-  gates.push({ gate: 'support', ok: !(sup.changed || o.aiSupport === false), note: g2note });
+  const g2note = sup.note;
+  gates.push({ gate: 'support', ok: !sup.changed, note: g2note });
 
   // ----- Gate 3: label rule -----
   let g3 = 'Specific enough to be a fact';
@@ -219,11 +210,6 @@ export function verifyProposed(text: string, p: Proposed, o: VerifyOptions): Ver
       label = 'UNCLEAR';
       reason = `Vague word “${vague}” in the quote - no measurable meaning.`;
       g3 = `Vague word “${vague}”`;
-      g3ok = false;
-    } else if (p.source === 'ai' && !isSpecific(quote)) {
-      label = 'UNCLEAR';
-      reason = 'No number, name, date or named responsibility in the quote.';
-      g3 = 'Nothing specific in the quote';
       g3ok = false;
     }
   } else if (label === 'UNCLEAR') {

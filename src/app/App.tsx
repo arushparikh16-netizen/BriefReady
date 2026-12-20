@@ -42,7 +42,7 @@ export function App() {
   const ready = analysis ? readiness(analysis) : null;
 
   const counts = analysis ? countByLabel(analysis.items) : null;
-  const mode = analysis ? analysis.mode : health ? (health.ai ? 'ai' : 'basic') : null;
+  
 
   return (
     <>
@@ -51,11 +51,7 @@ export function App() {
           <div className="brand">Brief<span>Ready</span></div>
           <div className="tag">Vague client request in. Honest brief out.</div>
           <div className="top-actions">
-            {mode && (
-              <span className={`mode ${mode}`} title={analysis?.modeReason ?? (mode === 'ai' ? 'AI extraction is on' : 'Rules-only analysis')}>
-                <i aria-hidden="true" />{mode === 'ai' ? 'AI + rules' : 'Basic mode (rules only)'}
-              </span>
-            )}
+            <span className="mode" title="Every label comes from written rules plus a quote check. No AI model is used, and nothing you paste is sent to a third party."><i aria-hidden="true" />Rules engine, no AI</span>
             <button className="icon-btn" onClick={toggleTheme} aria-label="Toggle dark mode">{theme === 'dark' ? 'Light' : 'Dark'}</button>
           </div>
         </div>
@@ -134,7 +130,7 @@ export function App() {
           </>
           )}
           {error && <div className="error" role="alert">{error}</div>}
-          {analysis?.modeReason && analysis.mode === 'basic' && <div className="notice warn">{analysis.modeReason}</div>}
+          {analysis?.modeReason && <div className="notice warn">{analysis.modeReason}</div>}
           {analysis?.notices.map((n, i) => <div className="notice" key={i}>{n}</div>)}
           {analysis?.warnings.map((n, i) => <div className="notice warn" key={`w${i}`}>{n}</div>)}
         </section>
@@ -173,7 +169,7 @@ export function App() {
             </div>
           </>
         )}
-        <footer className="foot">BriefReady · Evidence before assumption: Confirmed points need a real quote that really supports them. AI-assisted drafts - please review before sending.</footer>
+        <footer className="foot">BriefReady · Evidence before assumption: Confirmed points need a real quote that really supports them. Drafts are generated from your request - review before sending.</footer>
       </main>
       {toast && <div className="toast" role="status">{toast}</div>}
     </>

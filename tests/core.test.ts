@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyseText, countByLabel, findSpan, generateBrief, generateChecklist, generateQuestions, maskPII, mergeReply, diffAnalyses, questionsToText, fullExport, sentences } from '../src/core';
+import { analyseText, countByLabel, findSpan, generateBrief, generateChecklist, generateQuestions, mergeReply, diffAnalyses, questionsToText, fullExport, sentences } from '../src/core';
 import type { Analysis, Item } from '../src/core';
 import { SAMPLES, SAMPLE_REPLY } from '../src/app/samples';
 import { verifyProposed } from '../src/core/verify';
@@ -149,48 +149,23 @@ describe('edge cases the verifier must get right (Section 4 table)', () => {
   });
 });
 
-describe('Gate 1 / 2 / 3 on model-proposed items', () => {
-  const text = 'We need a website for our shop. No online ordering for now. It must look modern. Maybe a blog.';
-  it('drops an item whose quote is not in the request (Gate 1)', async () => {
-    const a = await run(text, { aiItems: [{ kind: 'feature', label: 'CONFIRMED', summary: 'Five pages', quote: 'five pages including about' }], mode: 'ai' });
-    expect(a.dropped).toHaveLength(1);
-    expect(a.items.find((i) => /Five pages/.test(i.summary))).toBeUndefined();
-  });
-  it('a real but NEGATED quote never becomes confirmed (Gate 2)', async () => {
-    const a = await run(text, { aiItems: [{ kind: 'feature', label: 'CONFIRMED', summary: 'Online ordering', quote: 'online ordering' }] });
-    const i = a.items.find((x) => x.source === 'ai' || /ordering/i.test(x.quote))!;
-    expect(i.label).toBe('OUT_OF_SCOPE');
-  });
+describe('Gate 3 on a vague quote', () => {
   it('a vague quote proposed as confirmed is downgraded (Gate 3)', async () => {
     const t = 'It must look modern and be done quickly.';
-    const r = verifyProposed(t, { kind: 'style', label: 'CONFIRMED', summary: 'Modern look', quote: 'look modern', source: 'ai' }, { doc: 'request' });
+    const r = verifyProposed(t, { kind: 'style', label: 'CONFIRMED', summary: 'Modern look', quote: 'look modern', source: 'rules' }, { doc: 'request' });
     expect(r.item!.label).toBe('UNCLEAR');
     expect(r.item!.gates[2].ok).toBe(false);
     expect(r.item!.reason).toMatch(/Vague word/);
   });
-  it('an AI item with nothing specific in the quote is downgraded (Gate 3)', async () => {
-    const t = 'Please make the checkout experience delightful for everyone.';
-    const a = await run(t, { aiItems: [{ kind: 'feature', label: 'CONFIRMED', summary: 'Delightful experience', quote: 'delightful for everyone' }] });
-    expect(a.items.find((x) => x.source === 'ai')!.label).toBe('UNCLEAR');
+  it('a quote that is not in the request is dropped (Gate 1)', () => {
+    const r = verifyProposed('We need a website.', { kind: 'feature', label: 'CONFIRMED', summary: 'Five pages', quote: 'five pages including about', source: 'user' }, { doc: 'request' });
+    expect(r.item).toBeUndefined();
+    expect(r.dropped).toBeDefined();
   });
-  it('model yes/no check answering "not supported" downgrades (Gate 2, model part)', async () => {
-    const t = 'We want a custom loyalty programme with stamps for regulars.';
-    const a = await run(t, {
-      aiItems: [{ kind: 'feature', label: 'CONFIRMED', summary: 'Loyalty programme', quote: 'custom loyalty programme with stamps' }],
-      supportCheck: async (pairs: any[]) => Object.fromEntries(pairs.map((p: any) => [p.i, false])),
-    });
-    const i = a.items.find((x) => x.source === 'ai')!;
-    expect(i.label).toBe('UNCLEAR');
-    expect(i.reason).toMatch(/Support check/);
-  });
-  it('a failing support check does not break the analysis', async () => {
-    const t = 'We want a custom loyalty programme with stamps for regulars.';
-    const a = await run(t, {
-      aiItems: [{ kind: 'feature', label: 'CONFIRMED', summary: 'Loyalty programme', quote: 'custom loyalty programme with stamps' }],
-      supportCheck: async () => { throw new Error('boom'); },
-    });
-    expect(a.warnings.join(' ')).toMatch(/support check failed/);
-    expect(a.items.find((x) => x.source === 'ai')).toBeDefined();
+  it('a real but negated quote never becomes confirmed (Gate 2)', () => {
+    const t = 'We need a website for our shop. No online ordering for now.';
+    const r = verifyProposed(t, { kind: 'feature', label: 'CONFIRMED', summary: 'Online ordering', quote: 'online ordering', source: 'user' }, { doc: 'request' });
+    expect(r.item!.label).toBe('OUT_OF_SCOPE');
   });
   it('quotes are found despite case, spacing and curly quotes', () => {
     const s = findSpan('We  need a “Menu”   page', 'need a "menu" page');
@@ -267,7 +242,7 @@ describe('Reply Merge', () => {
   });
 });
 
-describe('diff, export, mask', () => {
+describe('diff, export', () => {
   it('re-check diff reports what changed', async () => {
     const a = await run('We need a website with a menu page.');
     const b = await run('We need a website with a menu page and a blog.');
@@ -279,14 +254,6 @@ describe('diff, export, mask', () => {
     const md = fullExport(a, generateBrief(a), {}, generateChecklist(a), generateQuestions(a));
     for (const h of ['# Project brief', '## Deliverables checklist', '## Questions for the client', '## Review of the request', '## Original request']) expect(md).toContain(h);
     expect(questionsToText(generateQuestions(a))).toMatch(/Most important/);
-  });
-  it('masking keeps the same length and hides emails and phones', () => {
-    const t = 'Mail me at jane.doe@example.com or call +91 98765 43210, thanks. Need 5 pages by 15 03 2026.';
-    const m = maskPII(t);
-    expect(m.length).toBe(t.length);
-    expect(m).not.toMatch(/jane|example\.com|98765/);
-    expect(m).toContain('5 pages');
-    expect(m).toContain('15 03 2026');
   });
   it('sentence splitter keeps "Rs. 5000" together', () => {
     expect(sentences('Budget is Rs. 5000. Need a site.')).toHaveLength(2);

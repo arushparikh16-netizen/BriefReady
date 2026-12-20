@@ -16,17 +16,17 @@ Updated project PDF: docs/BriefReady_Round2_Submission.pdf
 - Reply Merge: paste the client's reply and Missing or Unclear points update with new quotes
 - Export (Markdown, text, copy all) and a re-check diff after editing the request
 - Readiness score, client-ready message (email or chat), dark mode, recent requests, keyboard and screen-reader support
-- Safe fallback: works with AI off or the server down (rule engine in the browser)
-- Safety: input cap, rate limit, PII masking, prompt-injection notice, plain-text rendering, key kept on the server
+- Works with the server down: the same engine runs in the browser
+- Safety: input cap, rate limit, prompt-injection notice, plain-text rendering, no third-party calls, nothing stored
 
 ## Technology and implementation details
-React 18 + TypeScript + Vite + Zustand front end. Node/Express and Vercel serverless functions with Zod validation. Own TypeScript verification core (shared by browser and server). chrono-node for dates. Anthropic Messages API at temperature 0 with JSON output for optional extraction and a yes/no support check. Vitest (56 tests), Playwright end-to-end, axe-core accessibility audit (0 violations, light and dark). Vercel hosting.
-Design principle: the model never writes the brief. Code verifies every quote; templates generate the outputs.
+React 18 + TypeScript + Vite + Zustand front end. Node/Express and Vercel serverless functions with Zod validation and rate limiting. Own TypeScript analysis engine (src/core) shared by browser and server: rule-based extraction, written lexicons, and a three-gate verifier (exact span, support, label rule). chrono-node for dates. Vitest (48 tests including a 36-request hand-labelled evaluation), Playwright end-to-end, axe-core accessibility audit (0 violations, light and dark). Vercel hosting. No AI model at runtime: every label is explainable by a written rule and a quote check, results are reproducible, and nothing leaves the user's browser or the server.
 
 ## Explanation of changes made to the original plan
 - Reply Merge, project-type packs and export with re-check diff were planned as Round 3 improvements; they were small once the core existed, so they are already working. The Round 3 list is new work.
 - Click-text-to-see-item pulled forward from Round 3.
 - Plain CSS instead of Tailwind (dark mode and contrast audit were simpler).
+- Dropped the planned AI extraction. The rule engine plus the three gates is deterministic, free to run, needs no key and sends no client text to a third party; it also makes every label explainable. AI-assisted extraction is a possible later addition, not required for the product to work.
 - Added: readiness score, client message tab, dark mode, recent requests (browser only), conflicting-date detection, non-English and injection notices.
 - Test set: 36 requests written by me (not public ones); results 36 of 36 after fixing bugs found at 24 of 30 and one more found in my own testing, so the number is a regression guard, not an independent accuracy claim.
 

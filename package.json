@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "concurrently -k \"npm:dev:api\" \"npm:dev:web\"",
     "dev:web": "vite",
-    "dev:api": "tsx --env-file-if-exists=.env server/dev.ts",
+    "dev:api": "tsx server/dev.ts",
     "build": "tsc --noEmit && vite build",
     "build:single": "vite build --config vite.single.config.ts",
     "preview": "vite preview",

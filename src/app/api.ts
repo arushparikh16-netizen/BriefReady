@@ -1,7 +1,7 @@
 import { analyseText } from '../core/analyse';
 import type { Analysis, ProjectType } from '../core/types';
 
-export interface Health { ok: boolean; ai: boolean; model: string | null }
+export interface Health { ok: boolean; engine: string }
 
 export async function getHealth(): Promise<Health | null> {
   try {
@@ -11,13 +11,13 @@ export async function getHealth(): Promise<Health | null> {
     clearTimeout(t);
     if (!r.ok) return null;
     const j = (await r.json()) as Health;
-    return typeof j.ai === 'boolean' ? j : null;
+    return j && j.ok ? j : null;
   } catch {
     return null;
   }
 }
 
-/** Ask the server (AI + rules). If it cannot be reached, run the same rules in the browser: basic mode. */
+/** Ask the server. If it cannot be reached (or this is the single-file build), run the same rules in the browser: the result is identical. */
 export async function analyse(text: string, doc: 'request' | 'reply' = 'request', projectType?: ProjectType): Promise<Analysis> {
   try {
     const ctrl = new AbortController();
@@ -33,17 +33,12 @@ export async function analyse(text: string, doc: 'request' | 'reply' = 'request'
       const j = (await r.json()) as Analysis;
       if (j && Array.isArray(j.items)) return j;
     }
-    const reason = r.status === 429
-      ? 'The server is busy (rate limit), so this was analysed in your browser with the rules-only basic mode.'
-      : r.status === 404
-        ? 'Running in your browser: this page has no AI server attached. Basic mode (rules only) gives the full review.'
-        : `The AI server had a problem (${r.status}), so this was analysed in your browser with the rules-only basic mode.`;
-    return local(text, doc, projectType, reason);
+    return local(text, doc, projectType, r.status === 429 ? 'The server is busy (rate limit), so this was analysed in your browser. The result is the same.' : undefined);
   } catch {
-    return local(text, doc, projectType, 'Running in your browser: no AI server reachable. Basic mode (rules only) gives the full review.');
+    return local(text, doc, projectType);
   }
 }
 
-async function local(text: string, doc: 'request' | 'reply', projectType: ProjectType | undefined, reason: string): Promise<Analysis> {
-  return analyseText(text, { mode: 'basic', modeReason: reason, doc, projectType });
+async function local(text: string, doc: 'request' | 'reply', projectType: ProjectType | undefined, reason?: string): Promise<Analysis> {
+  return analyseText(text, { modeReason: reason, doc, projectType });
 }

@@ -5,7 +5,6 @@ export * from './questions';
 export * from './reply';
 export * from './diff';
 export * from './export';
-export * from './mask';
 export * from './slots';
 export { sentences, findSpan } from './text';
 export * from './readiness';
