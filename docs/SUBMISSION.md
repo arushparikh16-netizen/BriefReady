@@ -1,7 +1,7 @@
 # Round 2 submission answers (copy into the form)
 
-Working project link: <YOUR VERCEL URL>
-Source-code repository link: <YOUR GITHUB URL>
+Working project link: https://briefready-arush.vercel.app/
+Source-code repository link: https://github.com/arushparikh16-netizen/BriefReady
 Updated project PDF: docs/BriefReady_Round2_Submission.pdf
 
 ## List of completed features

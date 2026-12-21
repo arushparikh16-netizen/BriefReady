@@ -15,6 +15,8 @@ Every requirement is tied to the client's own words, so you can see what was rea
 
 </div>
 
+**Live demo: https://briefready-arush.vercel.app/** (no login, nothing to install)
+
 ![BriefReady reviewing a client request](docs/screenshots/results.png)
 
 ---
@@ -108,9 +110,9 @@ Five points are safe to build on, three need a conversation, and six decisions n
 
 ## Try it in two minutes
 
-No account, no key, nothing to install if you use the hosted site.
+Open https://briefready-arush.vercel.app/. No account, no key, nothing to install.
 
-1. Open the site and click **Bakery website**. The review appears immediately.
+1. Click **Bakery website**. The review appears immediately.
 2. Click any card. Its quote is highlighted in the original request. Click a highlight and its card is selected.
 3. Open **Why this label?** on a Confirmed card to see the three checks it passed.
 4. Click **Tricky wording** to see negation, hedging and conditions handled: "No online payments for now" becomes Out of scope, "Maybe add a blog if the budget allows" becomes Unclear.
@@ -300,6 +302,8 @@ Returns the full analysis: `items` (each with label, quote and reason), `dropped
 | 429 | More than 30 requests in a minute from one address |
 
 ### `GET /api/health`
+
+Live: https://briefready-arush.vercel.app/api/health
 
 ```json
 { "ok": true, "engine": "rules" }
