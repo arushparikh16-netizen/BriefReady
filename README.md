@@ -50,14 +50,6 @@ npm run build:single # one self-contained file: dist-single/index.html
 npm run typecheck
 ```
 
-## Deploy to Vercel
-
-1. Push this repo to GitHub.
-2. Import it at https://vercel.com/new and press Deploy. `vercel.json` already sets the build.
-3. Open `/api/health`. It should answer `{"ok":true,"engine":"rules"}`.
-
-There are no environment variables to set.
-
 ## How it is built
 
 | Part | Where | Notes |
