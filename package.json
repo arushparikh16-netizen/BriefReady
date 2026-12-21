@@ -11,7 +11,8 @@
     "build:single": "vite build --config vite.single.config.ts",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:api": "esbuild server/vercel-analyse.ts --bundle --platform=node --target=node20 --format=cjs --outfile=api/analyse.js --legal-comments=none && node -e \"require('fs').appendFileSync('api/analyse.js','module.exports = module.exports.default || module.exports;\\n')\""
   },
   "dependencies": {
     "chrono-node": "^2.10.3",
@@ -30,6 +31,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "axe-core": "^4.14.1",
     "concurrently": "^10.1.0",
+    "esbuild": "^0.27.0",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",

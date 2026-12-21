@@ -232,7 +232,7 @@ src/
     api.ts            calls the server, falls back to the local engine
     components/       Original, Review, Outputs
 server/               request handler, schema and dev server
-api/                  Vercel serverless functions
+api/                  Vercel functions (analyse.js is bundled from server/vercel-analyse.ts)
 tests/                unit, server and evaluation tests
 docs/                 project PDF, form answers, evaluation results, screenshots
 ```
@@ -270,6 +270,7 @@ The site opens at http://localhost:5173 and the API runs at http://localhost:878
 | `npm run typecheck` | TypeScript check |
 | `npm run build` | Type check and production build into `dist/` |
 | `npm run build:single` | One self-contained file at `dist-single/index.html` |
+| `npm run build:api` | Re-bundle the hosted API function after changing the engine |
 
 There are no environment variables and no secrets.
 
