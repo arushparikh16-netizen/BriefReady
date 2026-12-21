@@ -181,14 +181,16 @@ flowchart LR
 
 ## Screenshots
 
+The top of this page shows a full review: readiness bar, highlighted original, labelled review and generated brief.
+
 | | |
 |---|---|
-| ![Home and examples](docs/screenshots/home.png) | ![Review and brief](docs/screenshots/grid.png) |
-| Start screen with a marked-up specimen and one-click examples | Original request, labelled review and generated brief side by side |
-| ![Reply Merge](docs/screenshots/merge.png) | ![Client message](docs/screenshots/message.png) |
-| Reply Merge upgrading Missing points from the client's answer | Ready-to-send message with the open questions |
-| ![Dark theme](docs/screenshots/dark.png) | ![Mobile layout](docs/screenshots/mobile.png) |
-| Dark theme | Phone layout |
+| ![Why this label](docs/screenshots/why_full.png) | ![Conflicting dates and injection notice](docs/screenshots/conflict_full.png) |
+| "Why this label?" shows the exact quote and the three checks a Confirmed point passed | Two clashing deadlines stay Unclear, and instruction-like text in the request is flagged and ignored |
+
+![Reply Merge](docs/screenshots/merge.png)
+
+Reply Merge: the client's answer upgrades Missing points, each with a new quote from the reply.
 
 ## Architecture
 
