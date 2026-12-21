@@ -1,0 +1,13 @@
+{
+  "requests": 36,
+  "adversarial": 23,
+  "M1_validQuoteRate": 1,
+  "M2_wrongConfirmedRate": 0,
+  "confirmedItems": 64,
+  "wrongConfirmed": 0,
+  "M3_adversarialPass": "23/23",
+  "M4_gapRecall": 1,
+  "confirmedRecall": 1,
+  "casesPassingAllChecks": "36/36",
+  "failures": []
+}
